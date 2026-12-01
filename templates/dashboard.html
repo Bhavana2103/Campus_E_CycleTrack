@@ -1,0 +1,456 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard | Campus E-CycleTrack
+{% endblock %}
+
+
+{% block content %}
+
+
+<section class="hero">
+
+    <div>
+
+        <p class="eyebrow">
+            CAMPUS SUSTAINABILITY PLATFORM
+        </p>
+
+        <h1>
+            Manage E-Waste.<br>
+            Build a Greener Campus.
+        </h1>
+
+        <p class="hero-description">
+            Track electronic waste, encourage equipment reuse,
+            and support responsible recycling across your college.
+        </p>
+
+        <a href="{{ url_for('add_item') }}"
+           class="primary-button">
+            + Register E-Waste
+        </a>
+
+    </div>
+
+    <div class="hero-symbol">
+        ♻
+    </div>
+
+</section>
+
+
+<section class="section-heading">
+
+    <div>
+
+        <h2>Environmental Overview</h2>
+
+        <p>
+            Current e-waste records in your campus system.
+        </p>
+
+    </div>
+
+</section>
+
+
+<section class="stats-grid">
+
+
+    <div class="stat-card">
+
+        <div class="stat-icon green">♻</div>
+
+        <p>Total Registered Items</p>
+
+        <h2>
+            {{ statistics["total_items"] }}
+        </h2>
+
+        <span>Electronic waste records</span>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-icon blue">⚖</div>
+
+        <p>Total E-Waste Collected</p>
+
+        <h2>
+            {{ "%.2f"|format(statistics["total_weight"]) }} kg
+        </h2>
+
+        <span>Recorded item weight</span>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-icon orange">↻</div>
+
+        <p>Refurbishment</p>
+
+        <h2>
+            {{ "%.2f"|format(statistics["refurbishment_weight"]) }} kg
+        </h2>
+
+        <span>Suggested for repair or reuse</span>
+
+    </div>
+
+
+    <div class="stat-card">
+
+        <div class="stat-icon purple">⚙</div>
+
+        <p>Component Reuse</p>
+
+        <h2>
+            {{ "%.2f"|format(statistics["reuse_weight"]) }} kg
+        </h2>
+
+        <span>Suggested for component recovery</span>
+
+    </div>
+
+
+</section>
+
+
+<section class="route-overview">
+
+
+    <div class="route-card">
+
+        <h3>Refurbishment</h3>
+
+        <p>
+            Working or repairable equipment can be assessed
+            for another useful life.
+        </p>
+
+        <strong>
+            {{ "%.2f"|format(statistics["refurbishment_weight"]) }} kg
+        </strong>
+
+    </div>
+
+
+    <div class="route-card">
+
+        <h3>Component Reuse</h3>
+
+        <p>
+            Recover usable parts for educational
+            and hardware projects.
+        </p>
+
+        <strong>
+            {{ "%.2f"|format(statistics["reuse_weight"]) }} kg
+        </strong>
+
+    </div>
+
+
+    <div class="route-card">
+
+        <h3>Authorized Recycling</h3>
+
+        <p>
+            Send unsuitable equipment and batteries
+            through appropriate authorized channels.
+        </p>
+
+        <strong>
+            {{ "%.2f"|format(statistics["recycling_weight"]) }} kg
+        </strong>
+
+    </div>
+
+
+</section>
+
+
+<section class="section-heading records-heading">
+
+    <div>
+
+        <h2>E-Waste Records</h2>
+
+        <p>
+            View and manage registered electronic waste.
+        </p>
+
+    </div>
+
+    <a href="{{ url_for('add_item') }}"
+       class="primary-button">
+        + Add Item
+    </a>
+
+</section>
+
+
+<form method="GET"
+      action="{{ url_for('dashboard') }}"
+      class="filter-bar">
+
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Search item, location or person..."
+        value="{{ search }}"
+    >
+
+
+    <select name="category">
+
+        <option value="">All Categories</option>
+
+        {% for category in categories %}
+
+            <option value="{{ category }}"
+                {% if category_filter == category %}
+                    selected
+                {% endif %}>
+
+                {{ category }}
+
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+
+    <button type="submit"
+            class="secondary-button">
+        Search
+    </button>
+
+
+    <a href="{{ url_for('dashboard') }}"
+       class="clear-link">
+        Clear
+    </a>
+
+</form>
+
+
+<section class="table-container">
+
+
+    {% if items %}
+
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>ID</th>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Weight</th>
+                <th>Condition</th>
+                <th>Suggested Route</th>
+                <th>Status</th>
+                <th>Action</th>
+
+            </tr>
+
+        </thead>
+
+
+        <tbody>
+
+            {% for item in items %}
+
+            <tr>
+
+                <td>#{{ item["id"] }}</td>
+
+
+                <td>
+
+                    <strong>
+                        {{ item["item_name"] }}
+                    </strong>
+
+                    <small>
+                        {{ item["location"] }}
+                    </small>
+
+                </td>
+
+
+                <td>
+                    {{ item["category"] }}
+                </td>
+
+
+                <td>
+                    {{ "%.2f"|format(item["weight"]) }} kg
+                </td>
+
+
+                <td>
+                    {{ item["condition"] }}
+                </td>
+
+
+                <td>
+
+                    <span class="route-tag">
+                        {{ item["disposal_route"] }}
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <span class="status-tag">
+                        {{ item["status"] }}
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <form method="POST"
+                          action="{{ url_for('delete_item', item_id=item['id']) }}"
+                          onsubmit="return confirmDelete();">
+
+                        <button type="submit"
+                                class="delete-button">
+                            Delete
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+
+    {% else %}
+
+
+    <div class="empty-state">
+
+        <div>♻</div>
+
+        <h3>No E-Waste Records Found</h3>
+
+        <p>
+            Start by registering your first electronic waste item.
+        </p>
+
+        <a href="{{ url_for('add_item') }}"
+           class="primary-button">
+            Register First Item
+        </a>
+
+    </div>
+
+
+    {% endif %}
+
+
+</section>
+
+
+<section class="information-panel">
+
+    <h3>How Campus E-CycleTrack Works</h3>
+
+
+    <div class="process-grid">
+
+
+        <div>
+
+            <span>01</span>
+
+            <h4>Register</h4>
+
+            <p>
+                Record the discarded electronic item
+                and its condition.
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <span>02</span>
+
+            <h4>Classify</h4>
+
+            <p>
+                The system suggests an appropriate
+                disposal route.
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <span>03</span>
+
+            <h4>Reuse or Recycle</h4>
+
+            <p>
+                Direct items towards reuse or
+                authorized recycling.
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <span>04</span>
+
+            <h4>Track</h4>
+
+            <p>
+                Monitor recorded quantities
+                and environmental activity.
+            </p>
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+<p class="disclaimer">
+
+    Disposal routes are preliminary software suggestions.
+    Actual handover and recycling must be verified by the college
+    and handled through appropriate authorized channels.
+    Environmental impact figures are not yet independently calculated.
+
+</p>
+
+
+{% endblock %}
